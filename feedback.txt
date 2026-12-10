@@ -1,0 +1,7 @@
+FeedbackID,PatientID,DoctorID,Rating,Comment,Date
+FB001,P001,D001,5,Very attentive and explained everything clearly,2026-08-21
+FB002,P003,D001,4,Good consultation but wait time was long,2026-08-26
+FB003,P002,D002,5,Skin issue resolved quickly - great care,2026-08-23
+FB004,P001,D001,5,Good service.,2026-09-17
+FB005,P001,D002,2,NOT GOOD AT ALL,2026-09-17
+FB006,P004,D002,5,Great care and doctor has good manner.,2026-09-20

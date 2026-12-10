@@ -1,0 +1,11 @@
+PrescriptionID,DoctorID,PatientID,Date,Medication,Dosage,Quantity
+RX1789104295302,D001,P001,2026-09-11,Ibuprofen,250mg - Once daily,2 tablets
+RX1789286662960,D001,P003,2026-09-13,Paracetamol,1000mg - Once daily,1 tablet
+RX1789799391426,D001,P002,2026-09-19,Amoxicillin Syrup,5ml - Twice daily,2 bottles (200ml)
+RX1789882123237,D002,P004,2026-09-20,Paracetamol Syrup,5ml - Twice daily,2 bottles (200ml)
+RX1789882132377,D002,P004,2026-09-20,Salbutamol Inhaler,2 puffs - Twice daily,1 inhaler
+RX1790071920822,D003,P003,2026-09-22,Betamethasone Cream,Apply thinly - Twice daily,1 tube
+RX1790072234129,D003,P001,2026-09-22,Paracetamol,1000mg - Once daily,1 tablet
+RX1790072240250,D003,P001,2026-09-22,Betamethasone Cream,Apply thinly - Once daily,1 tube
+RX1790254293072,D003,P002,2026-09-24,Salbutamol Inhaler,2 puffs - Twice daily,1 inhaler
+RX1790254305703,D003,P002,2026-09-24,Hydrocortisone Cream,Apply thinly - Twice daily,1 tube

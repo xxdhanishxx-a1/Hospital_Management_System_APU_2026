@@ -1,0 +1,4 @@
+RateID,ConsultationType,Rate,EffectiveDate,Status
+CR002,Emergency Consultation,95.00,2026-10-01,Active
+CR003,General Consultation,60.00,2026-10-01,Active
+CR004,Specialist Consultation,70.00,2026-10-01,Active

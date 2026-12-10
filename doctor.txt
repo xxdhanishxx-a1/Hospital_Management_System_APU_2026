@@ -1,0 +1,6 @@
+UserID,Speciality,ConsultationRoom,DepID
+D001,Cardiologist,Room 3,DEP002
+D002,Dermatologist,Room 5,DEP004
+D003,Brain,Room 2,DEP010
+D004,General Practitioner,Unassigned,DEP001
+D005,Psychiatrist,Unassigned,DEP008

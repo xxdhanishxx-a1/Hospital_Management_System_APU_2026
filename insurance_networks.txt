@@ -1,0 +1,3 @@
+InsuranceID,ProviderName,PlanType,CoverageDescription,ContactInfo,Status
+INS002,AIA Malaysia,Premium,Inpatient and outpatient medical coverage,03-2170 8228,Active
+INS003,Great Eastern,Standard,Inpatient and outpatient coverage,03-4259 8888,Active

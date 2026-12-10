@@ -1,0 +1,6 @@
+RecordID,DoctorID,PatientID,Date,BloodPressure,Temperature,Pulse,Fever,ConsultationNotes
+REC001,D001,P001,2026-08-20,120/80,36.8,72,No,Patient reports mild chest discomfort; ECG scheduled for further review.
+REC002,D001,P003,2026-08-25,130/85,37.2,80,Yes,Advised rest and hydration; follow-up in 3 days if fever persists.
+REC1789654102338,D001,P001,2026-09-17,120/90,35,101 - 120 bpm (Elevated),YES,Take rest for 1 week.
+REC1789882106904,D002,P004,2026-09-20,120/75,30,121 - 150 bpm (High),NO,Tkae rest for one week.
+REC1790254402239,D003,P002,2026-09-24,180/75,32,121 - 150 bpm (High),YES,ICU for next 8 months.

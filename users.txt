@@ -1,0 +1,13 @@
+UserID,Role,Name,Email,Phone,Password,Age
+A001,Admin Staff,Ahmad Faris,ahmad.admin@hms.com,0123456780,1,30
+A002,Admin Staff,Sevou Teeqzee,sedouadmin360@mail.com,1256897410,S1,35
+D001,Doctor,Dr. Kumar Raj,kumar@mail.hms.org.mu,57084367,33
+D002,Doctor,Dr. Nur Farah,nurfarah.doctor@hms.com,0123456787,doctor123,30
+M001,MedicalManager,Siti Aminah,siti.manager@hms.com,0123456781,2,49
+P001,Patient,Nurul Izzah,nurul.patient@gmail.com,0123456784,4,25
+P002,Patient,Muthu Kumar,muthu.patient@gmail.com,0123456785,patient123,42
+P003,Patient,Grace Tan,grace.patient@gmail.com,0123456786,patient123,34
+M002,MedicalManager,Komitche,Komitch@nail.com,02407845,K1,25
+P004,Patient,Cedric Loic,loic@mail.com,58496321,DJ,19
+D003,Doctor,Dr. Celina,celina@mail.com,172387149,123,25
+D004,Doctor,Dr. Nogitsune,stiles@mail.com,172389562,Nigga,56

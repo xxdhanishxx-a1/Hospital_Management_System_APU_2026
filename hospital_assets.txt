@@ -1,0 +1,4 @@
+AssetID,AssetName,AssetType,Location,Status,AllocatedTo
+AST001,Cardiology Consultation Room,Consultation Room,Cardiology Ward,Available,Unallocated
+AST002,General Consultation Room,Consultation Room,Ground Floor,In Use,General Medicine
+AST003,General Consultation Room,Consultation Room,Ground Floor,In Use,General Medicine

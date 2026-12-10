@@ -1,0 +1,669 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package HMS_2026;
+
+import java.util.*;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+
+public class DoctorAssignmentsPanel extends javax.swing.JPanel {
+
+    private static final Path ASSIGNMENTS_FILE =
+        Paths.get("doctor_assignments.txt");
+
+    public DoctorAssignmentsPanel() {
+        initComponents();
+        loadDoctorsAndManagers();
+        loadAssignments();
+
+    }
+
+private void loadAssignments() {
+    DefaultTableModel model = (DefaultTableModel) tblAssignments.getModel();
+    model.setRowCount(0);
+
+    if (!Files.exists(ASSIGNMENTS_FILE)) {
+        return;
+    }
+
+    java.util.Map<String, String[]> users = fileUtils.loadAllUsers();
+    Set<String> assignedDoctorIds = new HashSet<>();
+    int ignoredRecords = 0;
+
+    try {
+        List<String> lines = Files.readAllLines(ASSIGNMENTS_FILE, StandardCharsets.UTF_8);
+
+        for (int i = 1; i < lines.size(); i++) {  // start from index 1, skipping the header at index 0
+            String line = lines.get(i);
+            if (line.trim().isEmpty()) continue;
+
+            String[] parts = line.split(",", -1);
+
+            if (parts.length != 4) { ignoredRecords++; continue; }
+
+            String doctorId = parts[0].trim();
+            String managerId = parts[2].trim();
+
+            String[] doctorRow = users.get(doctorId);
+            String[] managerRow = users.get(managerId);
+
+            boolean doctorValid = doctorRow != null && doctorRow[1].trim().equalsIgnoreCase("Doctor");
+            boolean managerValid = managerRow != null && managerRow[1].trim().equalsIgnoreCase("MedicalManager");
+
+            if (!doctorValid || !managerValid) { ignoredRecords++; continue; }
+
+            String doctorKey = doctorId.toLowerCase(Locale.ROOT);
+            if (assignedDoctorIds.contains(doctorKey)) { ignoredRecords++; continue; }
+            assignedDoctorIds.add(doctorKey);
+
+            model.addRow(new Object[]{ doctorRow[0], doctorRow[2], managerRow[0], managerRow[2] });
+        }
+
+        if (ignoredRecords > 0) {
+            JOptionPane.showMessageDialog(this,
+                    ignoredRecords + " invalid assignment record(s) were ignored.",
+                    "Assignment Validation", JOptionPane.WARNING_MESSAGE);
+        }
+    } catch (IOException ex) {
+        JOptionPane.showMessageDialog(this, "Could not load assignments:\n" + ex.getMessage(),
+                "File Error", JOptionPane.ERROR_MESSAGE);
+    }
+}    
+    
+   
+     
+    private void saveAllAssignments() throws IOException {
+        // Check if a parent directory exists before trying to create it
+        Path parentDir = ASSIGNMENTS_FILE.getParent();
+        if (parentDir != null) {
+            Files.createDirectories(parentDir);
+        }
+
+        DefaultTableModel model = (DefaultTableModel) tblAssignments.getModel();
+        StringBuilder data = new StringBuilder();
+
+        for (int row = 0; row < model.getRowCount(); row++) {
+            for (int column = 0; column < 4; column++) {
+                Object cellValue = model.getValueAt(row, column);
+                String value = cellValue == null ? ""
+                        : cellValue.toString()
+                                .replace(",", " ")
+                                .replace("\r", " ")
+                                .replace("\n", " ")
+                                .trim();
+
+                data.append(value);
+
+                if (column < 3) {
+                    data.append(","); // NOTE: Changed "|" to "," to match your loadAssignments() logic
+                }
+            }
+            data.append(System.lineSeparator());
+        }
+        
+        // Write the data to the file
+        Files.writeString(ASSIGNMENTS_FILE, data.toString(), StandardCharsets.UTF_8);
+    }
+
+
+
+private void loadDoctorsAndManagers() {
+    cmbAssignmentDoctor.removeAllItems();
+    cmbAssignmentManager.removeAllItems();
+    cmbAssignmentDoctor.addItem("Select Doctor");
+    cmbAssignmentManager.addItem("Select Medical Manager");
+
+    java.util.Map<String, String[]> users = fileUtils.loadAllUsers();
+    for (String[] row : users.values()) {
+        String item = row[0] + " - " + row[2];
+        if (row[1].trim().equalsIgnoreCase("Doctor")) {
+            cmbAssignmentDoctor.addItem(item);
+        } else if (row[1].trim().equalsIgnoreCase("MedicalManager")) {
+            cmbAssignmentManager.addItem(item);
+        }
+    }
+}
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblAssignmentsTitle = new javax.swing.JLabel();
+        lblAssignmentsSubtitle = new javax.swing.JLabel();
+        pnlAssignmentForm = new javax.swing.JPanel();
+        lblAssignmentFormTitle = new javax.swing.JLabel();
+        lblSelectDoctor = new javax.swing.JLabel();
+        cmbAssignmentDoctor = new javax.swing.JComboBox<>();
+        lblSelectManager = new javax.swing.JLabel();
+        btnAssignDoctor = new javax.swing.JButton();
+        btnClearAssignment = new javax.swing.JButton();
+        btnRemoveAssignment = new javax.swing.JButton();
+        cmbAssignmentManager = new javax.swing.JComboBox<>();
+        pnlAssignmentsTable = new javax.swing.JPanel();
+        lblAssignmentsTableTitle = new javax.swing.JLabel();
+        scrAssignments = new javax.swing.JScrollPane();
+        tblAssignments = new javax.swing.JTable();
+
+        lblAssignmentsTitle.setFont(new java.awt.Font("Segoe UI", 1, 31)); // NOI18N
+        lblAssignmentsTitle.setForeground(new java.awt.Color(3, 48, 81));
+        lblAssignmentsTitle.setText("Doctor Assignments");
+        lblAssignmentsTitle.setPreferredSize(new java.awt.Dimension(450, 45));
+
+        lblAssignmentsSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        lblAssignmentsSubtitle.setForeground(new java.awt.Color(80, 100, 120));
+        lblAssignmentsSubtitle.setText("Assign doctors to medical managers");
+        lblAssignmentsSubtitle.setPreferredSize(new java.awt.Dimension(550, 30));
+
+        pnlAssignmentForm.setBackground(new java.awt.Color(255, 255, 255));
+        pnlAssignmentForm.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(210, 220, 230), 1, true));
+        pnlAssignmentForm.setPreferredSize(new java.awt.Dimension(360, 510));
+        pnlAssignmentForm.setRequestFocusEnabled(false);
+
+        lblAssignmentFormTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblAssignmentFormTitle.setForeground(new java.awt.Color(3, 48, 81));
+        lblAssignmentFormTitle.setText("Assign Doctor");
+
+        lblSelectDoctor.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        lblSelectDoctor.setText("Select Doctor");
+
+        cmbAssignmentDoctor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Doctor" }));
+        cmbAssignmentDoctor.setPreferredSize(new java.awt.Dimension(310, 42));
+
+        lblSelectManager.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        lblSelectManager.setText("Select Medical Manager");
+
+        btnAssignDoctor.setBackground(new java.awt.Color(40, 188, 180));
+        btnAssignDoctor.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAssignDoctor.setForeground(new java.awt.Color(255, 255, 255));
+        btnAssignDoctor.setText("ASSIGN");
+        btnAssignDoctor.setFocusPainted(false);
+        btnAssignDoctor.addActionListener(this::btnAssignDoctorActionPerformed);
+
+        btnClearAssignment.setBackground(new java.awt.Color(255, 255, 255));
+        btnClearAssignment.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClearAssignment.setForeground(new java.awt.Color(51, 51, 51));
+        btnClearAssignment.setText("CLEAR");
+        btnClearAssignment.setFocusPainted(false);
+        btnClearAssignment.addActionListener(this::btnClearAssignmentActionPerformed);
+
+        btnRemoveAssignment.setBackground(new java.awt.Color(235, 75, 85));
+        btnRemoveAssignment.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemoveAssignment.setForeground(new java.awt.Color(255, 255, 255));
+        btnRemoveAssignment.setText("REMOVE");
+        btnRemoveAssignment.setFocusPainted(false);
+        btnRemoveAssignment.addActionListener(this::btnRemoveAssignmentActionPerformed);
+
+        cmbAssignmentManager.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Medical Manager" }));
+        cmbAssignmentManager.setPreferredSize(new java.awt.Dimension(310, 42));
+
+        javax.swing.GroupLayout pnlAssignmentFormLayout = new javax.swing.GroupLayout(pnlAssignmentForm);
+        pnlAssignmentForm.setLayout(pnlAssignmentFormLayout);
+        pnlAssignmentFormLayout.setHorizontalGroup(
+            pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAssignmentFormLayout.createSequentialGroup()
+                .addGap(34, 34, 34)
+                .addGroup(pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlAssignmentFormLayout.createSequentialGroup()
+                        .addComponent(btnAssignDoctor)
+                        .addGap(71, 71, 71)
+                        .addComponent(btnRemoveAssignment)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 72, Short.MAX_VALUE)
+                        .addComponent(btnClearAssignment)
+                        .addGap(20, 20, 20))
+                    .addGroup(pnlAssignmentFormLayout.createSequentialGroup()
+                        .addGroup(pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(cmbAssignmentDoctor, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(pnlAssignmentFormLayout.createSequentialGroup()
+                                .addGroup(pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblSelectManager)
+                                    .addComponent(lblSelectDoctor)
+                                    .addComponent(lblAssignmentFormTitle))
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(cmbAssignmentManager, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addContainerGap())))
+        );
+        pnlAssignmentFormLayout.setVerticalGroup(
+            pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAssignmentFormLayout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addComponent(lblAssignmentFormTitle)
+                .addGap(30, 30, 30)
+                .addComponent(lblSelectDoctor)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmbAssignmentDoctor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(32, 32, 32)
+                .addComponent(lblSelectManager)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmbAssignmentManager, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(60, 60, 60)
+                .addGroup(pnlAssignmentFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRemoveAssignment)
+                    .addComponent(btnClearAssignment)
+                    .addComponent(btnAssignDoctor))
+                .addContainerGap(173, Short.MAX_VALUE))
+        );
+
+        pnlAssignmentsTable.setBackground(new java.awt.Color(255, 255, 255));
+        pnlAssignmentsTable.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(210, 220, 230), 1, true));
+        pnlAssignmentsTable.setPreferredSize(new java.awt.Dimension(665, 510));
+
+        lblAssignmentsTableTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblAssignmentsTableTitle.setForeground(new java.awt.Color(3, 48, 81));
+        lblAssignmentsTableTitle.setText("Current Assignments");
+
+        scrAssignments.setPreferredSize(new java.awt.Dimension(615, 350));
+
+        tblAssignments.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Doctor ID", "Doctor Name", "Manager ID", "Manager Name"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblAssignments.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblAssignmentsMouseClicked(evt);
+            }
+        });
+        scrAssignments.setViewportView(tblAssignments);
+
+        javax.swing.GroupLayout pnlAssignmentsTableLayout = new javax.swing.GroupLayout(pnlAssignmentsTable);
+        pnlAssignmentsTable.setLayout(pnlAssignmentsTableLayout);
+        pnlAssignmentsTableLayout.setHorizontalGroup(
+            pnlAssignmentsTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAssignmentsTableLayout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(pnlAssignmentsTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(scrAssignments, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addComponent(lblAssignmentsTableTitle))
+                .addContainerGap())
+        );
+        pnlAssignmentsTableLayout.setVerticalGroup(
+            pnlAssignmentsTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAssignmentsTableLayout.createSequentialGroup()
+                .addGap(29, 29, 29)
+                .addComponent(lblAssignmentsTableTitle)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(scrAssignments, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(90, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(33, 33, 33)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(pnlAssignmentForm, javax.swing.GroupLayout.PREFERRED_SIZE, 446, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(pnlAssignmentsTable, javax.swing.GroupLayout.DEFAULT_SIZE, 567, Short.MAX_VALUE)
+                        .addGap(43, 43, 43))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblAssignmentsSubtitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblAssignmentsTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap(524, Short.MAX_VALUE))))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(31, 31, 31)
+                .addComponent(lblAssignmentsTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblAssignmentsSubtitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlAssignmentForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlAssignmentsTable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void tblAssignmentsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAssignmentsMouseClicked
+        
+    }//GEN-LAST:event_tblAssignmentsMouseClicked
+
+    private void btnAssignDoctorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignDoctorActionPerformed
+     if (cmbAssignmentDoctor.getSelectedIndex() <= 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a Doctor.",
+                "Doctor Required",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    if (cmbAssignmentManager.getSelectedIndex() <= 0) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select a Medical Manager.",
+                "Manager Required",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    String doctorSelection =
+            cmbAssignmentDoctor
+                    .getSelectedItem()
+                    .toString();
+
+    String managerSelection =
+            cmbAssignmentManager
+                    .getSelectedItem()
+                    .toString();
+
+    String[] doctorParts =
+            doctorSelection.split(" - ", 2);
+
+    String[] managerParts =
+            managerSelection.split(" - ", 2);
+
+    if (doctorParts.length != 2
+            || managerParts.length != 2) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                "The selected user information is invalid.",
+                "Selection Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    String doctorId = doctorParts[0].trim();
+    String doctorName = doctorParts[1].trim();
+
+    String managerId = managerParts[0].trim();
+    String managerName = managerParts[1].trim();
+
+    DefaultTableModel model =
+            (DefaultTableModel)
+                    tblAssignments.getModel();
+
+    int existingRow = -1;
+
+    for (int row = 0;
+            row < model.getRowCount();
+            row++) {
+
+        String existingDoctorId =
+                model.getValueAt(row, 0)
+                        .toString();
+
+        if (existingDoctorId.equalsIgnoreCase(
+                doctorId)) {
+
+            existingRow = row;
+            break;
+        }
+    }
+
+    /*
+     * The Doctor already has a manager.
+     * Ask whether the administrator wants to reassign.
+     */
+    if (existingRow != -1) {
+
+        String currentManagerId =
+                model.getValueAt(existingRow, 2)
+                        .toString();
+
+        String currentManagerName =
+                model.getValueAt(existingRow, 3)
+                        .toString();
+
+        if (currentManagerId.equalsIgnoreCase(
+                managerId)) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "This Doctor is already assigned to "
+                            + currentManagerName + ".",
+                    "Already Assigned",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                doctorName
+                        + " is currently assigned to:\n"
+                        + currentManagerName
+                        + "\n\nReassign this Doctor to:\n"
+                        + managerName + "?",
+                "Confirm Reassignment",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Object[] originalValues = new Object[4];
+
+        for (int column = 0;
+                column < 4;
+                column++) {
+
+            originalValues[column] =
+                    model.getValueAt(
+                            existingRow,
+                            column
+                    );
+        }
+
+        model.setValueAt(
+                doctorId,
+                existingRow,
+                0
+        );
+
+        model.setValueAt(
+                doctorName,
+                existingRow,
+                1
+        );
+
+        model.setValueAt(
+                managerId,
+                existingRow,
+                2
+        );
+
+        model.setValueAt(
+                managerName,
+                existingRow,
+                3
+        );
+
+        try {
+            saveAllAssignments();
+
+            cmbAssignmentDoctor.setSelectedIndex(0);
+            cmbAssignmentManager.setSelectedIndex(0);
+            tblAssignments.clearSelection();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Doctor reassigned successfully."
+            );
+
+        } catch (IOException ex) {
+
+            for (int column = 0;
+                    column < 4;
+                    column++) {
+
+                model.setValueAt(
+                        originalValues[column],
+                        existingRow,
+                        column
+                );
+            }
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not save the reassignment:\n"
+                            + ex.getMessage(),
+                    "File Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+
+        return;
+    }
+
+    // Create a new assignment
+    model.addRow(new Object[]{
+        doctorId,
+        doctorName,
+        managerId,
+        managerName
+    });
+
+    int addedRow = model.getRowCount() - 1;
+
+    try {
+        saveAllAssignments();
+
+        cmbAssignmentDoctor.setSelectedIndex(0);
+        cmbAssignmentManager.setSelectedIndex(0);
+        tblAssignments.clearSelection();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Doctor assigned and saved successfully."
+        );
+
+    } catch (IOException ex) {
+
+        if (addedRow >= 0
+                && addedRow < model.getRowCount()) {
+
+            model.removeRow(addedRow);
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Could not save the assignment:\n"
+                        + ex.getMessage(),
+                "File Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+    }//GEN-LAST:event_btnAssignDoctorActionPerformed
+
+    private void btnClearAssignmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearAssignmentActionPerformed
+        cmbAssignmentDoctor.setSelectedIndex(0);
+        cmbAssignmentManager.setSelectedIndex(0);
+        tblAssignments.clearSelection();
+    }//GEN-LAST:event_btnClearAssignmentActionPerformed
+
+    private void btnRemoveAssignmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveAssignmentActionPerformed
+        int viewRow = tblAssignments.getSelectedRow();
+
+if (viewRow == -1) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Please select an assignment from the table."
+    );
+    return;
+}
+
+int answer = JOptionPane.showConfirmDialog(
+        this,
+        "Are you sure you want to remove this assignment?",
+        "Confirm Removal",
+        JOptionPane.YES_NO_OPTION
+);
+
+if (answer != JOptionPane.YES_OPTION) {
+    return;
+}
+
+int modelRow =
+        tblAssignments.convertRowIndexToModel(viewRow);
+
+DefaultTableModel model =
+        (DefaultTableModel) tblAssignments.getModel();
+
+model.removeRow(modelRow);
+
+try {
+    saveAllAssignments();
+
+    cmbAssignmentDoctor.setSelectedIndex(0);
+    cmbAssignmentManager.setSelectedIndex(0);
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Assignment removed successfully."
+    );
+
+} catch (IOException ex) {
+    // Restore the table from the unchanged file
+    loadAssignments();
+
+    JOptionPane.showMessageDialog(
+            this,
+            "Could not remove assignment: "
+                    + ex.getMessage(),
+            "File Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+}
+    }//GEN-LAST:event_btnRemoveAssignmentActionPerformed
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAssignDoctor;
+    private javax.swing.JButton btnClearAssignment;
+    private javax.swing.JButton btnRemoveAssignment;
+    private javax.swing.JComboBox<String> cmbAssignmentDoctor;
+    private javax.swing.JComboBox<String> cmbAssignmentManager;
+    private javax.swing.JLabel lblAssignmentFormTitle;
+    private javax.swing.JLabel lblAssignmentsSubtitle;
+    private javax.swing.JLabel lblAssignmentsTableTitle;
+    private javax.swing.JLabel lblAssignmentsTitle;
+    private javax.swing.JLabel lblSelectDoctor;
+    private javax.swing.JLabel lblSelectManager;
+    private javax.swing.JPanel pnlAssignmentForm;
+    private javax.swing.JPanel pnlAssignmentsTable;
+    private javax.swing.JScrollPane scrAssignments;
+    private javax.swing.JTable tblAssignments;
+    // End of variables declaration//GEN-END:variables
+}
